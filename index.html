@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AI LinkedIn Viral Post Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+/* ═══════════════════════════════════════════════
+   ROOT DESIGN TOKENS
+═══════════════════════════════════════════════ */
+:root{
+  --bg0:#04060A;--bg1:#080D14;--bg2:#0E1620;--bg3:#152030;--bg4:#1C2A3E;--bg5:#243348;
+  --c1:#00CFFF;--c1d:rgba(0,207,255,.12);--c1b:rgba(0,207,255,.22);
+  --c2:#B4F03C;--c2d:rgba(180,240,60,.1);--c2b:rgba(180,240,60,.22);
+  --c3:#FF3E6B;--c3d:rgba(255,62,107,.1);--c3b:rgba(255,62,107,.22);
+  --c4:#FFB700;--c4d:rgba(255,183,0,.1);--c4b:rgba(255,183,0,.22);
+  --c5:#A855F7;--c5d:rgba(168,85,247,.1);--c5b:rgba(168,85,247,.22);
+  --c6:#00E5C0;--c6d:rgba(0,229,192,.1);--c6b:rgba(0,229,192,.22);
+  --c7:#FF6B35;--c7d:rgba(255,107,53,.1);--c7b:rgba(255,107,53,.22);
+  --c8:#60AFFF;--c8d:rgba(96,175,255,.1);--c8b:rgba(96,175,255,.22);
+  --t1:#EEF4FF;--t2:#8499C4;--t3:#3D4F70;--t4:#243048;
+  --bd1:rgba(255,255,255,.05);--bd2:rgba(255,255,255,.09);--bd3:rgba(255,255,255,.15);
+  --li:#0A66C2;--li-l:#EEF3FB;
+  --fu:'Plus Jakarta Sans',sans-serif;--fh:'Outfit',sans-serif;--fm:'JetBrains Mono',monospace;
+  --r6:6px;--r10:10px;--r14:14px;--r18:18px;--r24:24px;
+  --ease:cubic-bezier(.4,0,.2,1);--tr:.18s var(--ease);
+}
+,::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:15px;scroll-behavior:smooth}
+body{font-family:var(--fu);background:var(--bg0);color:var(--t1);min-height:100vh;overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(0,207,255,.07),transparent),
+             radial-gradient(ellipse 60% 40% at 100% 100%,rgba(168,85,247,.05),transparent)}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg1)}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--t3)}
+
+/* ═══════════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════════ */
+.hdr{position:sticky;top:0;z-index:600;height:64px;
+  background:rgba(4,6,10,.85);backdrop-filter:blur(24px) saturate(1.6);
+  border-bottom:1px solid var(--bd1)}
+.hdr-in{max-width:1440px;margin:0 auto;padding:0 28px;height:100%;
+  display:flex;align-items:center;gap:14px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;flex-shrink:0}
+.logo-box{width:40px;height:40px;border-radius:10px;flex-shrink:0;position:relative;
+  background:linear-gradient(135deg,#0050A0,#00CFFF);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--fh);font-weight:900;font-size:18px;color:#fff;
+  box-shadow:0 0 20px rgba(0,207,255,.4)}
+.logo-box::after{content:'';position:absolute;inset:-2px;border-radius:12px;
+  background:linear-gradient(135deg,#0050A0,#00CFFF);z-index:-1;opacity:.35;filter:blur(8px)}
+.logo-words .n1{font-family:var(--fh);font-weight:800;font-size:15px;color:var(--t1);letter-spacing:-.2px;line-height:1.2}
+.logo-words .n2{font-size:11px;color:var(--t3);line-height:1}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.pill{display:flex;align-items:center;gap:7px;border-radius:20px;padding:5px 13px;font-family:var(--fh);font-size:11px;font-weight:700}
+.pill-green{background:var(--c2d);border:1px solid var(--c2b);color:var(--c2)}
+.pill-cyan{background:var(--c1d);border:1px solid var(--c1b);color:var(--c1)}
+.pill-plain{background:var(--bg3);border:1px solid var(--bd2);color:var(--t2);font-family:var(--fm)}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--c2);
+  box-shadow:0 0 8px var(--c2);animation:livepulse 2s infinite}
+@keyframes livepulse{0%,100%{opacity:1;box-shadow:0 0 8px var(--c2)}50%{opacity:.3;box-shadow:none}}
+
+/* ═══════════════════════════════════════════════
+   TABS
+═══════════════════════════════════════════════ */
+.tabs{position:sticky;top:64px;z-index:500;
+  background:rgba(8,13,20,.92);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--bd1)}
+.tabs-in{max-width:1440px;margin:0 auto;padding:0 28px;display:flex;
+  overflow-x:auto;scrollbar-width:none}
+.tabs-in::-webkit-scrollbar{display:none}
+.tab{display:flex;align-items:center;gap:7px;padding:14px 20px;
+  font-size:13px;font-weight:600;font-family:var(--fh);color:var(--t3);
+  background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;
+  white-space:nowrap;transition:var(--tr);margin-bottom:-1px;letter-spacing:.1px}
+.tab i{font-size:12px}
+.tab:hover{color:var(--t1);background:rgba(255,255,255,.025)}
+.tab.on{color:var(--c1);border-bottom-color:var(--c1)}
+
+/* ═══════════════════════════════════════════════
+   PAGE LAYOUT
+═══════════════════════════════════════════════ */
+.page{max-width:1440px;margin:0 auto;padding:28px 28px 80px;position:relative;z-index:1}
+.sec{display:none}.sec.on{display:block;animation:si .3s var(--ease)}
+@keyframes si{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.g2{display:grid;grid-template-columns:400px 1fr;gap:22px;align-items:start}
+.g2e{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.col{display:flex;flex-direction:column;gap:16px}
+@media(max-width:1100px){.g2{grid-template-columns:1fr}}
+@media(max-width:860px){.g2e,.g3{grid-template-columns:1fr}}
+
+/* ═══════════════════════════════════════════════
+   SECTION HEADER
+═══════════════════════════════════════════════ */
+.sh{margin-bottom:24px}
+.sh h2{font-family:var(--fh);font-size:26px;font-weight:800;
+  color:var(--t1);letter-spacing:-.4px;line-height:1.15;margin-bottom:5px}
+.sh h2 b{color:var(--c1);font-weight:900}
+.sh p{font-size:13px;color:var(--t3);line-height:1.6}
+.rainbow-line{height:1px;margin-bottom:24px;
+  background:linear-gradient(90deg,var(--c1),var(--c2),var(--c5),transparent);opacity:.25}
+
+/* ═══════════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════════ */
+.card{background:var(--bg2);border:1px solid var(--bd1);border-radius:var(--r18);
+  overflow:hidden;transition:border-color var(--tr)}
+.card:hover{border-color:var(--bd2)}
+.cp{padding:22px}
+/* color-accented left border */
+.card.ac1{border-left:3px solid var(--c1)}
+.card.ac2{border-left:3px solid var(--c2)}
+.card.ac3{border-left:3px solid var(--c3)}
+.card.ac4{border-left:3px solid var(--c4)}
+.card.ac5{border-left:3px solid var(--c5)}
+.card.ac6{border-left:3px solid var(--c6)}
+.card.ac7{border-left:3px solid var(--c7)}
+.card.ac8{border-left:3px solid var(--c8)}
+
+.ct{font-family:var(--fh);font-size:15px;font-weight:700;color:var(--t1);
+  margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.ico{width:30px;height:30px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.i1{background:var(--c1d);color:var(--c1)}.i2{background:var(--c2d);color:var(--c2)}
+.i3{background:var(--c3d);color:var(--c3)}.i4{background:var(--c4d);color:var(--c4)}
+.i5{background:var(--c5d);color:var(--c5)}.i6{background:var(--c6d);color:var(--c6)}
+.i7{background:var(--c7d);color:var(--c7)}.i8{background:var(--c8d);color:var(--c8)}
+
+/* ═══════════════════════════════════════════════
+   FORMS
+═══════════════════════════════════════════════ */
+.f{margin-bottom:15px}.f:last-of-type{margin-bottom:0}
+.lbl{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;
+  letter-spacing:.8px;margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.lbl-o{font-size:10px;color:var(--t4);font-weight:400;text-transform:none;letter-spacing:0}
+textarea,input[type=text],select{
+  width:100%;background:var(--bg1);border:1px solid var(--bd1);border-radius:var(--r10);
+  padding:11px 13px;font-size:13px;font-family:var(--fu);color:var(--t1);
+  transition:var(--tr);outline:none}
+textarea::placeholder,input::placeholder{color:var(--t4)}
+textarea:focus,input[type=text]:focus,select:focus{
+  border-color:var(--c1);background:rgba(0,207,255,.025);box-shadow:0 0 0 3px rgba(0,207,255,.09)}
+textarea{resize:vertical;line-height:1.65}
+select{cursor:pointer;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7'%3E%3Cpath fill='%233D4F70' d='M0 0l5.5 6.5L11 0z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;padding-right:34px}
+select option{background:var(--bg3)}
+.cc-row{text-align:right;margin-top:4px}
+.cc{font-size:11px;color:var(--t4);font-family:var(--fm)}
+
+/* ═══════════════════════════════════════════════
+   CHIPS
+═══════════════════════════════════════════════ */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:5px}
+.chip{padding:5px 13px;border-radius:20px;font-size:12px;font-weight:600;
+  font-family:var(--fh);border:1px solid var(--bd2);color:var(--t3);
+  cursor:pointer;transition:var(--tr);user-select:none}
+.chip:hover{border-color:var(--bd3);color:var(--t1)}
+.chip.on    {background:var(--c1d);border-color:var(--c1b);color:var(--c1)}
+.chip.on.l  {background:var(--c2d);border-color:var(--c2b);color:var(--c2)}
+.chip.on.r  {background:var(--c3d);border-color:var(--c3b);color:var(--c3)}
+.chip.on.a  {background:var(--c4d);border-color:var(--c4b);color:var(--c4)}
+.chip.on.v  {background:var(--c5d);border-color:var(--c5b);color:var(--c5)}
+.chip.on.t  {background:var(--c6d);border-color:var(--c6b);color:var(--c6)}
+
+/* ═══════════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════════ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:none;border-radius:24px;cursor:pointer;font-family:var(--fh);
+  font-weight:700;letter-spacing:.2px;transition:var(--tr);text-decoration:none}
+.bw{width:100%}
+.b1{background:linear-gradient(135deg,#0099CC,#00CFFF);color:#000;
+  font-size:14px;padding:13px 24px;
+  box-shadow:0 4px 20px rgba(0,207,255,.3),0 0 0 1px rgba(0,207,255,.12)}
+.b1:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,207,255,.45)}
+.b1:active{transform:none}
+.b1:disabled{background:var(--bg4);color:var(--t3);box-shadow:none;cursor:not-allowed;transform:none}
+.b2{background:linear-gradient(135deg,#7DC416,#B4F03C);color:#000;
+  font-size:14px;padding:13px 24px;
+  box-shadow:0 4px 20px rgba(180,240,60,.25)}
+.b2:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(180,240,60,.4)}
+.b2:disabled{background:var(--bg4);color:var(--t3);box-shadow:none;cursor:not-allowed;transform:none}
+.b3{background:linear-gradient(135deg,#CC1A46,#FF3E6B);color:#fff;
+  font-size:14px;padding:13px 24px;
+  box-shadow:0 4px 20px rgba(255,62,107,.25)}
+.b3:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,62,107,.4)}
+.b3:disabled{background:var(--bg4);color:var(--t3);box-shadow:none;cursor:not-allowed;transform:none}
+.b4{background:linear-gradient(135deg,#7040C8,#A855F7);color:#fff;
+  font-size:14px;padding:13px 24px;
+  box-shadow:0 4px 20px rgba(168,85,247,.25)}
+.b4:hover{transform:translateY(-2px)}
+.b4:disabled{background:var(--bg4);color:var(--t3);box-shadow:none;cursor:not-allowed;transform:none}
+/* small */
+.bs{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;
+  border-radius:20px;font-size:12px;font-weight:600;font-family:var(--fh);
+  border:1px solid var(--bd2);background:var(--bg3);color:var(--t2);
+  cursor:pointer;transition:var(--tr)}
+.bs:hover     {border-color:var(--c1b);color:var(--c1);background:var(--c1d)}
+.bs.l:hover   {border-color:var(--c2b);color:var(--c2);background:var(--c2d)}
+.bs.r:hover   {border-color:var(--c3b);color:var(--c3);background:var(--c3d)}
+.bs.a:hover   {border-color:var(--c4b);color:var(--c4);background:var(--c4d)}
+.bs.v:hover   {border-color:var(--c5b);color:var(--c5);background:var(--c5d)}
+.bs.t:hover   {border-color:var(--c6b);color:var(--c6);background:var(--c6d)}
+.arow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+
+/* ═══════════════════════════════════════════════
+   EXAMPLE PROMPTS
+═══════════════════════════════════════════════ */
+.ex-list{display:flex;flex-direction:column;gap:5px;margin-top:5px}
+.ex-item{display:flex;align-items:center;gap:10px;padding:9px 13px;
+  border-radius:10px;background:var(--bg1);border:1px solid var(--bd1);
+  cursor:pointer;transition:var(--tr);font-size:12px;color:var(--t3)}
+.ex-n{min-width:22px;height:22px;border-radius:6px;background:var(--bg4);color:var(--t4);
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;font-family:var(--fm);flex-shrink:0}
+.ex-item:hover{border-color:var(--c1b);color:var(--t1);background:rgba(0,207,255,.035)}
+.ex-item:hover .ex-n{background:var(--c1d);color:var(--c1)}
+
+/* ═══════════════════════════════════════════════
+   LINKEDIN PREVIEW (white card - real LinkedIn look)
+═══════════════════════════════════════════════ */
+.li-card{background:#fff;border-radius:var(--r14);overflow:hidden;
+  box-shadow:0 12px 48px rgba(0,0,0,.8)}
+.li-hd{padding:14px 16px 10px;display:flex;align-items:flex-start;gap:10px}
+.li-av{width:50px;height:50px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,#0050A0,#00A8CC);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:800;font-size:17px;font-family:'Outfit',sans-serif}
+.li-meta{flex:1}
+.li-meta strong{display:block;font-size:14px;font-weight:700;color:#1A1A1A;
+  font-family:'Plus Jakarta Sans',sans-serif}
+.li-meta span{font-size:12px;color:#666;font-family:'Plus Jakarta Sans',sans-serif}
+.li-meta em{font-size:11px;color:#999;display:block;font-style:normal;
+  font-family:'Plus Jakarta Sans',sans-serif}
+.li-follow{color:var(--li);border:1.5px solid var(--li);border-radius:20px;
+  padding:6px 16px;font-size:13px;font-weight:700;background:none;cursor:pointer;
+  flex-shrink:0;transition:.15s;font-family:'Plus Jakarta Sans',sans-serif}
+.li-follow:hover{background:var(--li-l)}
+.li-body{padding:6px 16px 14px}
+.post-txt{font-size:14px;line-height:1.72;color:#1A1A1A;white-space:pre-wrap;
+  font-family:'Plus Jakarta Sans',sans-serif}
+.post-htags{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.phtag{color:var(--li);font-size:13px;cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif}
+.phtag:hover{text-decoration:underline}
+.li-img{border-top:1px solid #E5E4E0;min-height:60px;background:#F3F2EF;
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+.li-img svg,.li-img img{width:100%;display:block}
+.img-ph{display:flex;align-items:center;gap:10px;padding:26px 20px;
+  color:#aaa;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif}
+.img-spin{width:20px;height:20px;border:2px solid #E0DFDB;border-top-color:var(--li);
+  border-radius:50%;animation:sp .7s linear infinite;flex-shrink:0}
+.li-stats{padding:8px 16px;border-top:1px solid #F0EFEB;
+  display:flex;align-items:center;justify-content:space-between}
+.r-wrap{display:flex;align-items:center;gap:6px}
+.r-icos{display:flex}
+.r-ico{width:20px;height:20px;border-radius:50%;border:2px solid #fff;
+  font-size:10px;display:flex;align-items:center;justify-content:center;margin-left:-4px}
+.r-ico:first-child{margin-left:0}
+.r-cnt{font-size:12px;color:#888;margin-left:4px;font-family:'Plus Jakarta Sans',sans-serif}
+.li-acts{display:flex;border-top:1px solid #F0EFEB}
+.li-act{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 4px;font-size:12px;font-weight:600;color:#555;
+  background:none;border:none;cursor:pointer;transition:.15s;
+  font-family:'Plus Jakarta Sans',sans-serif}
+.li-act:hover{background:#F5F4F0;color:#1A1A1A}
+.li-act i{font-size:15px}
+
+/* ═══════════════════════════════════════════════
+   SCORE CARD
+═══════════════════════════════════════════════ */
+.sc-hero{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
+.sc-num{font-family:var(--fh);font-size:60px;font-weight:900;line-height:1;letter-spacing:-3px}
+.sc-lbl{font-size:11px;color:var(--t3);margin-top:3px;font-family:var(--fm)}
+.vbadge{display:inline-flex;align-items:center;gap:5px;padding:5px 13px;
+  border-radius:20px;font-size:12px;font-weight:700;font-family:var(--fh)}
+.vb-low {background:var(--c3d);color:var(--c3);border:1px solid var(--c3b)}
+.vb-med {background:var(--c4d);color:var(--c4);border:1px solid var(--c4b)}
+.vb-high{background:var(--c2d);color:var(--c2);border:1px solid var(--c2b)}
+.vb-vir {background:var(--c1d);color:var(--c1);border:1px solid var(--c1b)}
+.sc-sub{font-size:12px;color:var(--t3);margin-top:6px;font-family:var(--fm)}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sbox{background:var(--bg1);border:1px solid var(--bd1);border-radius:var(--r10);
+  padding:13px;transition:var(--tr)}
+.sbox:hover{border-color:var(--bd2);transform:translateY(-1px)}
+.sbl{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.6px;font-family:var(--fh)}
+.sbv{font-size:26px;font-weight:800;font-family:var(--fh);line-height:1.1;margin-top:2px}
+.sbar{height:4px;background:var(--bg5);border-radius:2px;margin-top:8px;overflow:hidden}
+.sbf{height:100%;border-radius:2px;transition:width 1.2s var(--ease)}
+
+/* ═══════════════════════════════════════════════
+   EMPTY STATE
+═══════════════════════════════════════════════ */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:60px 20px;text-align:center;background:var(--bg2);
+  border:1px dashed var(--bd2);border-radius:var(--r18);min-height:280px}
+.empty-ico{width:72px;height:72px;border-radius:50%;margin-bottom:16px;
+  display:flex;align-items:center;justify-content:center;font-size:28px}
+.empty h3{font-family:var(--fh);font-size:16px;font-weight:700;margin-bottom:6px}
+.empty p{font-size:13px;color:var(--t3);max-width:250px;line-height:1.6}
+
+/* ═══════════════════════════════════════════════
+   ANALYZER
+═══════════════════════════════════════════════ */
+.ana-hero{display:flex;align-items:flex-end;gap:16px;
+  margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--bd1)}
+.ana-num{font-family:var(--fh);font-size:60px;font-weight:900;line-height:1;letter-spacing:-3px}
+.sdim{display:flex;align-items:center;justify-content:space-between;
+  padding:11px 0;border-bottom:1px solid var(--bd1)}
+.sdim:last-child{border:none}
+.dim-l .dim-n{font-size:13px;font-weight:600;color:var(--t1);text-transform:capitalize;font-family:var(--fh)}
+.dim-l .dim-f{font-size:11px;color:var(--t3);margin-top:2px;line-height:1.45}
+.dim-r{display:flex;align-items:center;gap:8px}
+.dim-v{font-size:17px;font-weight:800;font-family:var(--fh)}
+.bdg{padding:3px 9px;border-radius:10px;font-size:11px;font-weight:700;font-family:var(--fh)}
+.bex,.bst{background:var(--c2d);color:var(--c2);border:1px solid var(--c2b)}
+.bok     {background:var(--c4d);color:var(--c4);border:1px solid var(--c4b)}
+.bwk     {background:var(--c3d);color:var(--c3);border:1px solid var(--c3b)}
+
+.tip-list{display:flex;flex-direction:column}
+.tip-row{display:flex;align-items:flex-start;gap:11px;padding:11px 0;
+  border-bottom:1px solid var(--bd1);font-size:13px;color:var(--t2);line-height:1.55}
+.tip-row:last-child{border:none}
+.tip-dot{width:24px;height:24px;border-radius:7px;flex-shrink:0;margin-top:1px;
+  display:flex;align-items:center;justify-content:center;font-size:11px}
+
+/* ═══════════════════════════════════════════════
+   COMMENTS
+═══════════════════════════════════════════════ */
+.cmts{display:flex;flex-direction:column;gap:13px}
+.cmt{background:var(--bg2);border:1px solid var(--bd1);border-radius:var(--r14);
+  padding:16px;transition:var(--tr)}
+.cmt:hover{border-color:var(--bd2);transform:translateY(-1px)}
+.cmt-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.cmt-av{width:36px;height:36px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;font-family:var(--fh);color:#fff}
+.cmt-nm{font-size:13px;font-weight:700;color:var(--t1);font-family:var(--fh)}
+.cmt-rl{font-size:11px;color:var(--t3)}
+.cmt-lk{margin-left:auto;font-size:12px;color:var(--t4);
+  display:flex;align-items:center;gap:4px;font-family:var(--fm)}
+.cmt-txt{font-size:13px;line-height:1.65;color:var(--t2)}
+.cmt-ft{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap;align-items:center}
+
+/* ═══════════════════════════════════════════════
+   HASHTAGS
+═══════════════════════════════════════════════ */
+.htag-sec{margin-bottom:20px}
+.htag-sec:last-child{margin-bottom:0}
+.htag-ttl{font-size:12px;font-weight:700;font-family:var(--fh);color:var(--t3);
+  text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;
+  display:flex;align-items:center;gap:7px}
+.tag-cloud{display:flex;flex-wrap:wrap;gap:7px}
+.tp{padding:6px 13px;border-radius:20px;font-size:12px;font-weight:600;
+  font-family:var(--fh);cursor:pointer;transition:var(--tr)}
+.tp1{background:var(--c1d);color:var(--c1);border:1px solid var(--c1b)}
+.tp1:hover{background:var(--c1);color:#000;transform:translateY(-1px);
+  box-shadow:0 4px 14px rgba(0,207,255,.3)}
+.tp2{background:var(--c4d);color:var(--c4);border:1px solid var(--c4b)}
+.tp2:hover{background:var(--c4);color:#000}
+.tp3{background:var(--c2d);color:var(--c2);border:1px solid var(--c2b)}
+.tp3:hover{background:var(--c2);color:#000}
+
+/* ═══════════════════════════════════════════════
+   ARCHITECTURE
+═══════════════════════════════════════════════ */
+.arch-banner{background:var(--bg2);border:1px solid var(--bd1);
+  border-radius:var(--r24);padding:36px;margin-bottom:24px;
+  position:relative;overflow:hidden}
+.arch-banner::before{content:'';position:absolute;top:-80px;right:-80px;
+  width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,207,255,.1),transparent 70%);pointer-events:none}
+.arch-banner::after{content:'';position:absolute;bottom:-60px;left:30%;
+  width:240px;height:240px;border-radius:50%;
+  background:radial-gradient(circle,rgba(180,240,60,.07),transparent 70%);pointer-events:none}
+.arch-banner h2{font-family:var(--fh);font-size:26px;font-weight:900;
+  color:var(--t1);margin-bottom:8px}
+.arch-banner h2 span{color:var(--c1)}
+.arch-banner p{font-size:13px;color:var(--t3);line-height:1.7;max-width:600px}
+.arch-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+@media(max-width:860px){.arch-cards{grid-template-columns:1fr 1fr}}
+@media(max-width:580px){.arch-cards{grid-template-columns:1fr}}
+.arch-c{background:var(--bg2);border:1px solid var(--bd1);
+  border-radius:var(--r14);padding:18px;transition:var(--tr)}
+.arch-c:hover{border-color:var(--bd2);transform:translateY(-2px)}
+.arch-c-ico{width:42px;height:42px;border-radius:10px;font-size:20px;
+  display:flex;align-items:center;justify-content:center;margin-bottom:11px}
+.arch-c h3{font-family:var(--fh);font-size:14px;font-weight:700;
+  color:var(--t1);margin-bottom:5px}
+.arch-c p{font-size:12px;color:var(--t3);line-height:1.55}
+.tlist{display:flex;flex-direction:column;gap:8px}
+.tr-row{display:flex;align-items:center;gap:10px;padding:9px 12px;
+  background:var(--bg1);border:1px solid var(--bd1);border-radius:var(--r10);
+  font-size:13px;color:var(--t2);transition:var(--tr)}
+.tr-row:hover{border-color:var(--bd2);color:var(--t1)}
+.tb{font-size:10px;font-weight:700;padding:2px 8px;border-radius:5px;
+  font-family:var(--fh);white-space:nowrap;letter-spacing:.3px}
+.tb1{background:var(--c1d);color:var(--c1)}.tb2{background:var(--c4d);color:var(--c4)}
+.tb3{background:var(--c5d);color:var(--c5)}.tb4{background:var(--c2d);color:var(--c2)}
+.tb5{background:var(--c3d);color:var(--c3)}.tb6{background:var(--c6d);color:var(--c6)}
+.ep-list{display:flex;flex-direction:column;gap:7px}
+.ep{display:flex;align-items:center;gap:9px;padding:8px 12px;
+  background:var(--bg1);border:1px solid var(--bd1);border-radius:var(--r10);
+  font-family:var(--fm);font-size:12px;color:var(--t3);transition:var(--tr)}
+.ep:hover{border-color:var(--bd2);color:var(--t1)}
+.mb{padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700;font-family:var(--fh)}
+.mp{background:var(--c2d);color:var(--c2)}.mg{background:var(--c1d);color:var(--c1)}
+.code-blk{background:#060D16;border:1px solid var(--bd1);border-radius:var(--r14);
+  padding:20px;font-family:var(--fm);font-size:12px;line-height:1.8;
+  color:#8BB4D8;overflow-x:auto;white-space:pre}
+.code-blk .kw{color:#C792EA}.code-blk .fn{color:#82AAFF}
+.code-blk .s{color:#C3E88D}.code-blk .cm{color:#546E7A}.code-blk .nm{color:#F78C6C}
+.setup-steps{display:flex;flex-direction:column;gap:14px}
+.sstep{display:flex;gap:13px;align-items:flex-start}
+.snum{width:27px;height:27px;border-radius:50%;flex-shrink:0;margin-top:1px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;font-family:var(--fh);
+  background:linear-gradient(135deg,#0099CC,#00CFFF);color:#000;
+  box-shadow:0 2px 8px rgba(0,207,255,.3)}
+.sbody{font-size:13px;color:var(--t2);line-height:1.7}
+.sbody strong{display:block;font-weight:700;color:var(--t1);font-family:var(--fh);margin-bottom:1px}
+.sbody code{background:var(--bg4);border:1px solid var(--bd1);color:var(--c1);
+  padding:1px 7px;border-radius:5px;font-family:var(--fm);font-size:11px}
+
+/* ═══════════════════════════════════════════════
+   OVERLAY + LOADING
+═══════════════════════════════════════════════ */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.75);
+  backdrop-filter:blur(8px);z-index:999;display:none;
+  align-items:center;justify-content:center}
+.ov.on{display:flex}
+.lb{background:var(--bg2);border:1px solid var(--bd2);border-radius:var(--r24);
+  padding:40px 52px;text-align:center;min-width:280px;
+  box-shadow:0 24px 64px rgba(0,0,0,.9),0 0 80px rgba(0,207,255,.07)}
+.sp-ring{width:48px;height:48px;margin:0 auto 18px;
+  border:3px solid var(--bg5);border-top-color:var(--c1);
+  border-radius:50%;animation:sp .7s linear infinite;
+  box-shadow:0 0 16px rgba(0,207,255,.2)}
+@keyframes sp{to{transform:rotate(360deg)}}
+.lb h3{font-family:var(--fh);font-size:17px;font-weight:700;margin-bottom:6px}
+.lb p{font-size:13px;color:var(--t3)}
+.ldots{display:inline-flex;gap:5px;margin-top:12px}
+.ld{width:7px;height:7px;border-radius:50%;animation:bd .8s infinite}
+.ld:nth-child(1){background:var(--c1)}
+.ld:nth-child(2){background:var(--c2);animation-delay:.16s}
+.ld:nth-child(3){background:var(--c3);animation-delay:.32s}
+@keyframes bd{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-9px)}}
+
+/* ═══════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════ */
+.toast{position:fixed;bottom:26px;right:26px;z-index:1000;
+  padding:12px 18px;border-radius:12px;font-size:13px;font-weight:600;
+  font-family:var(--fh);color:#fff;display:flex;align-items:center;gap:8px;
+  animation:ti .22s var(--ease);pointer-events:none;
+  box-shadow:0 8px 28px rgba(0,0,0,.6)}
+@keyframes ti{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.tok {background:linear-gradient(135deg,#0A3D20,#166534);border:1px solid var(--c2b)}
+.terr{background:linear-gradient(135deg,#5A1028,#991B4C);border:1px solid var(--c3b)}
+.tinf{background:linear-gradient(135deg,#072040,#0A66C2);border:1px solid var(--c1b)}
+
+/* ═══════════════════════════════════════════════
+   ERROR / INFO BOXES
+═══════════════════════════════════════════════ */
+.err-box{background:var(--c3d);border:1px solid var(--c3b);color:var(--c3);
+  padding:11px 13px;border-radius:var(--r10);font-size:13px;margin-top:11px;
+  display:flex;align-items:flex-start;gap:8px;line-height:1.5}
+.err-box i{flex-shrink:0;margin-top:1px}
+.info-box{background:var(--c1d);border:1px solid var(--c1b);color:var(--c1);
+  padding:10px 13px;border-radius:var(--r10);font-size:12px;
+  display:flex;gap:8px;margin-bottom:15px;line-height:1.55}
+.info-box i{flex-shrink:0;margin-top:1px}
+.hr{border:none;border-top:1px solid var(--bd1);margin:18px 0}
+.hidden{display:none!important}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══════════════════════════════════════════════ -->
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="logo">
+      <div class="logo-box">in</div>
+      <div class="logo-words">
+        <div class="n1">AI LinkedIn Post Generator</div>
+        <div class="n2">Final Year Project · AI Content Intelligence</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="pill pill-green"><div class="live-dot"></div><span>AI Live</span></div>
+      <div class="pill pill-cyan"><i class="fa fa-microchip" style="font-size:10px"></i><span>Llama 3.3 · 70B</span></div>
+      <div class="pill pill-plain">Groq API</div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ TABS ══════════════════════════════════════════════════ -->
+<nav class="tabs">
+  <div class="tabs-in">
+    <button class="tab on"  onclick="goTab('generate',this)"><i class="fa fa-wand-magic-sparkles"></i>Generate Post</button>
+    <button class="tab"     onclick="goTab('analyzer',this)"><i class="fa fa-magnifying-glass-chart"></i>Post Analyzer</button>
+    <button class="tab"     onclick="goTab('comments',this)"><i class="fa fa-comments"></i>Comments</button>
+    <button class="tab"     onclick="goTab('hashtags',this)"><i class="fa fa-hashtag"></i>Hashtags</button>
+    <button class="tab"     onclick="goTab('arch',this)"><i class="fa fa-diagram-project"></i>Architecture</button>
+  </div>
+</nav>
+
+<main class="page">
+
+<!-- ═══════════════════════════════════════════════════════
+     1. GENERATE
+═══════════════════════════════════════════════════════ -->
+<section id="s-generate" class="sec on">
+  <div class="sh">
+    <h2>Create a <b>Viral LinkedIn Post</b></h2>
+    <p>Paste 1–2 lines about anything — new job, milestone, lesson learned — and get a full post with image, hashtags, and engagement score</p>
+  </div>
+  <div class="rainbow-line"></div>
+
+  <div class="g2">
+    <!-- LEFT FORM -->
+    <div class="col">
+      <div class="card ac1 cp">
+        <div class="ct"><div class="ico i1"><i class="fa fa-pen-nib"></i></div>Your Post Input</div>
+
+        <div class="f">
+          <label class="lbl">Your Story / Topic / Announcement</label>
+          <textarea id="gPrompt" rows="4"
+            placeholder="Examples:&#10;• I joined Google as a Senior Engineer today after 3 rejections&#10;• Just hit $1M ARR at our startup. Here's what we learned&#10;• 5 years of remote work taught me these lessons"
+            oninput="doCC(this,'gCC',500)"></textarea>
+          <div class="cc-row"><span class="cc"><span id="gCC">0</span>/500</span></div>
+        </div>
+
+        <div class="f">
+          <label class="lbl">Tone</label>
+          <div class="chips" id="toneG">
+            <span class="chip on"    onclick="pickC(this,'toneG')">Inspirational</span>
+            <span class="chip"       onclick="pickC(this,'toneG')">Educational</span>
+            <span class="chip"       onclick="pickC(this,'toneG')">Storytelling</span>
+            <span class="chip r"     onclick="pickC(this,'toneG')">Contrarian</span>
+            <span class="chip a"     onclick="pickC(this,'toneG')">Humorous</span>
+          </div>
+        </div>
+
+        <div class="f">
+          <label class="lbl">Template</label>
+          <select id="gTemplate">
+            <option value="hook-story-cta">🔥  Hook → Story → CTA  (Highest Virality)</option>
+            <option value="problem-solution">⚡  Problem → Solution</option>
+            <option value="list-post">📋  Numbered List  (5–7 Insights)</option>
+            <option value="unpopular-opinion">💥  Unpopular Opinion / Hot Take</option>
+            <option value="behind-scenes">🔍  Behind the Scenes  (Raw Numbers)</option>
+            <option value="milestone">🎯  Milestone / Achievement Announcement</option>
+            <option value="new-job">🚀  New Job / Career Move</option>
+          </select>
+        </div>
+
+        <div class="f">
+          <label class="lbl">Target Audience <span class="lbl-o">(optional)</span></label>
+          <input type="text" id="gAud" placeholder="e.g. SaaS founders, HR professionals, software engineers..."/>
+        </div>
+
+        <div id="gErr" class="err-box hidden"><i class="fa fa-circle-exclamation"></i><span id="gErrTxt"></span></div>
+        <button class="btn b1 bw mt16" id="gBtn" onclick="doGenerate()">
+          <i class="fa fa-wand-magic-sparkles"></i>Generate Viral Post + Image
+        </button>
+      </div>
+
+      <div class="card cp">
+        <div class="ct"><div class="ico i2"><i class="fa fa-bolt"></i></div>Example Inputs — click to use</div>
+        <div class="ex-list">
+          <div class="ex-item" onclick="fillEx(this)"><span class="ex-n">01</span>I joined Google as a Senior Engineer today — after getting rejected 3 times</div>
+          <div class="ex-item" onclick="fillEx(this)"><span class="ex-n">02</span>Just hit $1M ARR with our startup. 18 months, 2 founders, $0 funding</div>
+          <div class="ex-item" onclick="fillEx(this)"><span class="ex-n">03</span>I quit my ₹40LPA job to start my own company. Everyone thought I was crazy</div>
+          <div class="ex-item" onclick="fillEx(this)"><span class="ex-n">04</span>5 lessons from 5 years of remote work that nobody talks about</div>
+          <div class="ex-item" onclick="fillEx(this)"><span class="ex-n">05</span>The hiring mistake that nearly killed our startup — and what I learned</div>
+          <div class="ex-item" onclick="fillEx(this)"><span class="ex-n">06</span>Rejected by 47 VCs. Then one email changed everything</div>
+          <div class="ex-item" onclick="fillEx(this)"><span class="ex-n">07</span>Starting a new role as VP of Product at a Series B startup next Monday</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PREVIEW -->
+    <div class="col">
+      <div class="empty" id="gEmpty" style="background:var(--bg2)">
+        <div class="empty-ico" style="background:var(--c1d)">
+          <i class="fa fa-linkedin" style="color:var(--c1);font-size:28px"></i>
+        </div>
+        <h3>Your post preview appears here</h3>
+        <p>Enter your topic above and click Generate — AI will write the post, score engagement, and create a custom image</p>
+      </div>
+
+      <!-- LinkedIn card -->
+      <div class="li-card hidden" id="liCard">
+        <div class="li-hd">
+          <div class="li-av">YN</div>
+          <div class="li-meta">
+            <strong>Your Name</strong>
+            <span>Founder &amp; CEO · 1st</span>
+            <em>Just now · 🌐</em>
+          </div>
+          <button class="li-follow">+ Follow</button>
+        </div>
+        <div class="li-body">
+          <div class="post-txt" id="liTxt"></div>
+          <div class="post-htags" id="liTags"></div>
+        </div>
+        <div class="li-img" id="liImg">
+          <div class="img-ph" id="liImgPh">
+            <div class="img-spin"></div>
+            <span>Generating post image with AI...</span>
+          </div>
+          <div id="liImgSvg" style="width:100%"></div>
+        </div>
+        <div class="li-stats">
+          <div class="r-wrap">
+            <div class="r-icos">
+              <div class="r-ico" style="background:#0A66C2">👍</div>
+              <div class="r-ico" style="background:#DF704D">❤️</div>
+              <div class="r-ico" style="background:#F5BB5C">🎉</div>
+            </div>
+            <span class="r-cnt" id="liRct"></span>
+          </div>
+          <span style="font-size:12px;color:#888;font-family:'Plus Jakarta Sans',sans-serif" id="liCmt"></span>
+        </div>
+        <div class="li-acts">
+          <button class="li-act"><i class="far fa-thumbs-up"></i>Like</button>
+          <button class="li-act"><i class="far fa-comment"></i>Comment</button>
+          <button class="li-act"><i class="fa fa-retweet"></i>Repost</button>
+          <button class="li-act"><i class="far fa-paper-plane"></i>Send</button>
+        </div>
+      </div>
+
+      <!-- Score -->
+      <div class="card cp hidden" id="scoreCard">
+        <div class="ct"><div class="ico i1"><i class="fa fa-chart-line"></i></div>Engagement Score Prediction</div>
+        <div class="sc-hero">
+          <div>
+            <div class="sc-num" id="scNum">—</div>
+            <div class="sc-lbl">/ 100 VIRALITY SCORE</div>
+          </div>
+          <div style="text-align:right">
+            <div id="vBadge" class="vbadge"></div>
+            <div class="sc-sub" id="scPred"></div>
+          </div>
+        </div>
+        <div class="sg" id="scGrid"></div>
+      </div>
+
+      <!-- Actions -->
+      <div class="arow hidden" id="actRow">
+        <button class="bs"   onclick="cpPost()"><i class="fa fa-copy"></i>Copy Post</button>
+        <button class="bs l" onclick="cpTags()"><i class="fa fa-hashtag"></i>Copy Tags</button>
+        <button class="bs a" onclick="dlPost()"><i class="fa fa-download"></i>Download</button>
+        <button class="bs"   onclick="doGenerate()"><i class="fa fa-rotate"></i>Regenerate</button>
+        <button class="bs v" onclick="toComments()"><i class="fa fa-comments"></i>Get Comments</button>
+        <button class="bs r" onclick="toAnalyze()"><i class="fa fa-chart-bar"></i>Analyze It</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     2. ANALYZER
+═══════════════════════════════════════════════════════ -->
+<section id="s-analyzer" class="sec hidden">
+  <div class="sh">
+    <h2>Post <b>Virality Analyzer</b></h2>
+    <p>Paste any LinkedIn post to get a full breakdown — scores, what's working, and 5 specific improvements</p>
+  </div>
+  <div class="rainbow-line"></div>
+  <div class="g2">
+    <div class="col">
+      <div class="card ac3 cp">
+        <div class="ct"><div class="ico i3"><i class="fa fa-magnifying-glass-chart"></i></div>Paste Post to Analyze</div>
+        <div class="info-box"><i class="fa fa-circle-info"></i>Works on any post — yours, a competitor's, or any viral post you've seen. Get per-dimension scores and actionable suggestions.</div>
+        <div class="f">
+          <label class="lbl">LinkedIn Post Text</label>
+          <textarea id="aInput" rows="13" placeholder="Paste any LinkedIn post here...&#10;&#10;Example:&#10;I was broke at 26. No job, no savings, no plan.&#10;&#10;Then one decision changed everything..."></textarea>
+        </div>
+        <div id="aErr" class="err-box hidden"><i class="fa fa-circle-exclamation"></i><span id="aErrTxt"></span></div>
+        <button class="btn b3 bw mt12" onclick="doAnalyze()">
+          <i class="fa fa-magnifying-glass"></i>Analyze Virality
+        </button>
+      </div>
+    </div>
+    <div>
+      <div class="empty" id="aEmpty">
+        <div class="empty-ico" style="background:var(--c3d)">
+          <i class="fa fa-chart-pie" style="color:var(--c3);font-size:28px"></i>
+        </div>
+        <h3>Analysis appears here</h3>
+        <p>Paste a post on the left and click Analyze</p>
+      </div>
+      <div id="aResults" class="col hidden">
+        <div class="card cp" id="aScoreCard"></div>
+        <div class="card cp">
+          <div class="ct"><div class="ico i4"><i class="fa fa-arrow-trend-up"></i></div>5 Improvement Suggestions</div>
+          <div id="aTips" class="tip-list"></div>
+        </div>
+        <div class="card cp">
+          <div class="ct"><div class="ico i2"><i class="fa fa-star"></i></div>What's Already Working</div>
+          <div id="aStr" class="tip-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     3. COMMENTS
+═══════════════════════════════════════════════════════ -->
+<section id="s-comments" class="sec hidden">
+  <div class="sh">
+    <h2>Comment <b>Generator</b></h2>
+    <p>Generate authentic, human-sounding comments that drive engagement and conversations</p>
+  </div>
+  <div class="rainbow-line"></div>
+  <div class="g2">
+    <div class="col">
+      <div class="card ac2 cp">
+        <div class="ct"><div class="ico i2"><i class="fa fa-comments"></i></div>Comment Settings</div>
+        <div class="f">
+          <label class="lbl">Post to Comment On</label>
+          <textarea id="cInput" rows="9" placeholder="Paste a LinkedIn post, or just describe what the post is about..."></textarea>
+        </div>
+        <div class="f">
+          <label class="lbl">Comment Style</label>
+          <div class="chips" id="cStyleG">
+            <span class="chip on"   onclick="pickC(this,'cStyleG')">Thoughtful</span>
+            <span class="chip l"    onclick="pickC(this,'cStyleG')">Agreeing</span>
+            <span class="chip a"    onclick="pickC(this,'cStyleG')">Adding Value</span>
+            <span class="chip r"    onclick="pickC(this,'cStyleG')">Asking Question</span>
+            <span class="chip v"    onclick="pickC(this,'cStyleG')">Sharing Experience</span>
+          </div>
+        </div>
+        <div class="f">
+          <label class="lbl">Number of Comments</label>
+          <select id="cCount">
+            <option value="3">3 comments</option>
+            <option value="5" selected>5 comments</option>
+            <option value="8">8 comments</option>
+          </select>
+        </div>
+        <div id="cErr" class="err-box hidden"><i class="fa fa-circle-exclamation"></i><span id="cErrTxt"></span></div>
+        <button class="btn b2 bw mt12" onclick="doComments()">
+          <i class="fa fa-comments"></i>Generate Comments
+        </button>
+      </div>
+    </div>
+    <div>
+      <div class="empty" id="cEmpty">
+        <div class="empty-ico" style="background:var(--c2d)">
+          <i class="fa fa-comment-dots" style="color:var(--c2);font-size:28px"></i>
+        </div>
+        <h3>Comments appear here</h3>
+        <p>Enter a post and click Generate</p>
+      </div>
+      <div class="cmts hidden" id="cList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     4. HASHTAGS
+═══════════════════════════════════════════════════════ -->
+<section id="s-hashtags" class="sec hidden">
+  <div class="sh">
+    <h2>Hashtag <b>Generator</b></h2>
+    <p>Research-backed hashtags sorted by reach — trending, niche, and mixed strategies</p>
+  </div>
+  <div class="rainbow-line"></div>
+  <div class="g2">
+    <div class="card cp ac1">
+      <div class="ct"><div class="ico i1"><i class="fa fa-hashtag"></i></div>Hashtag Research</div>
+      <div class="f"><label class="lbl">Topic</label>
+        <input type="text" id="hTopic" placeholder="e.g. startup, AI, remote work, leadership..."/></div>
+      <div class="f"><label class="lbl">Niche <span class="lbl-o">(optional)</span></label>
+        <input type="text" id="hNiche" placeholder="e.g. SaaS, fintech, edtech, HR..."/></div>
+      <div class="f">
+        <label class="lbl">Strategy</label>
+        <div class="chips" id="hGoalG">
+          <span class="chip on"  onclick="pickC(this,'hGoalG')">Maximum Reach</span>
+          <span class="chip l"   onclick="pickC(this,'hGoalG')">Niche Targeting</span>
+          <span class="chip a"   onclick="pickC(this,'hGoalG')">Trending Only</span>
+          <span class="chip t"   onclick="pickC(this,'hGoalG')">Balanced Mix</span>
+        </div>
+      </div>
+      <div class="f"><label class="lbl">Count</label>
+        <select id="hCount">
+          <option value="10">10 hashtags</option>
+          <option value="15" selected>15 hashtags</option>
+          <option value="20">20 hashtags</option>
+          <option value="30">30 hashtags</option>
+        </select></div>
+      <div id="hErr" class="err-box hidden"><i class="fa fa-circle-exclamation"></i><span id="hErrTxt"></span></div>
+      <button class="btn b1 bw mt12" onclick="doHashtags()">
+        <i class="fa fa-hashtag"></i>Generate Hashtags
+      </button>
+    </div>
+    <div>
+      <div class="empty" id="hEmpty">
+        <div class="empty-ico" style="background:var(--c1d)">
+          <i class="fa fa-tags" style="color:var(--c1);font-size:28px"></i>
+        </div>
+        <h3>Hashtags appear here</h3>
+        <p>Enter a topic and click Generate</p>
+      </div>
+      <div class="col hidden" id="hResults">
+        <div class="card cp">
+          <div class="htag-sec">
+            <div class="htag-ttl"><i class="fa fa-fire" style="color:var(--c4)"></i>Trending — High Reach (500K–5M)</div>
+            <div class="tag-cloud" id="tTags"></div>
+          </div>
+          <div class="hr"></div>
+          <div class="htag-sec">
+            <div class="htag-ttl"><i class="fa fa-crosshairs" style="color:var(--c2)"></i>Niche-Specific (10K–200K)</div>
+            <div class="tag-cloud" id="nTags"></div>
+          </div>
+          <div class="hr"></div>
+          <div class="htag-sec" style="margin-bottom:0">
+            <div class="htag-ttl"><i class="fa fa-layer-group" style="color:var(--c1)"></i>Full Set</div>
+            <div class="tag-cloud" id="aTags"></div>
+          </div>
+          <div class="arow">
+            <button class="bs"   onclick="cpAllTags()"><i class="fa fa-copy"></i>Copy All</button>
+            <button class="bs a" onclick="dlTags()"><i class="fa fa-download"></i>Download</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     5. ARCHITECTURE
+═══════════════════════════════════════════════════════ -->
+<section id="s-arch" class="sec hidden">
+  <div class="arch-banner">
+    <h2>🏗️ AI LinkedIn <span>Post Generator</span></h2>
+    <p>Final Year Project · Full-Stack AI Architecture · Production-Ready<br/>
+    Next.js 14 + FastAPI + Groq AI (Llama 3.3 70B) + PostgreSQL + Qdrant Vector DB</p>
+  </div>
+  <div class="arch-cards">
+    <div class="arch-c"><div class="arch-c-ico" style="background:var(--c1d)">⚛️</div><h3>Frontend</h3><p>Next.js 14 App Router, TailwindCSS, shadcn/ui, TypeScript</p></div>
+    <div class="arch-c"><div class="arch-c-ico" style="background:var(--c4d)">⚡</div><h3>Backend</h3><p>FastAPI Python 3.11, Pydantic v2, SQLAlchemy 2.0, async</p></div>
+    <div class="arch-c"><div class="arch-c-ico" style="background:var(--c5d)">🤖</div><h3>AI Layer</h3><p>Groq API (Llama 3.3 70B), JSON mode, SVG image generation</p></div>
+    <div class="arch-c"><div class="arch-c-ico" style="background:var(--c2d)">🐘</div><h3>Database</h3><p>PostgreSQL 16 + Qdrant vector DB for viral post embeddings</p></div>
+    <div class="arch-c"><div class="arch-c-ico" style="background:var(--c3d)">🔐</div><h3>Auth</h3><p>NextAuth.js, LinkedIn OAuth 2.0, JWT, role-based access</p></div>
+    <div class="arch-c"><div class="arch-c-ico" style="background:var(--c6d)">🚀</div><h3>Deploy</h3><p>Docker Compose, Vercel + Railway, GitHub Actions CI/CD</p></div>
+  </div>
+  <div class="g2e" style="margin-bottom:20px">
+    <div class="card cp">
+      <div class="ct"><div class="ico i1"><i class="fa fa-layer-group"></i></div>Tech Stack</div>
+      <div class="tlist">
+        <div class="tr-row"><span class="tb tb1">Frontend</span>Next.js 14 · TailwindCSS · shadcn/ui · TypeScript</div>
+        <div class="tr-row"><span class="tb tb2">Backend</span>FastAPI · Python 3.11 · Pydantic · SQLAlchemy</div>
+        <div class="tr-row"><span class="tb tb3">AI</span>Groq API · Llama 3.3 70B · JSON mode · SVG generation</div>
+        <div class="tr-row"><span class="tb tb4">Database</span>PostgreSQL 16 · Qdrant vector DB · Redis cache</div>
+        <div class="tr-row"><span class="tb tb5">Auth</span>NextAuth.js · LinkedIn OAuth · JWT tokens</div>
+        <div class="tr-row"><span class="tb tb6">Deploy</span>Vercel · Railway · Docker · GitHub Actions</div>
+      </div>
+    </div>
+    <div class="card cp">
+      <div class="ct"><div class="ico i2"><i class="fa fa-plug"></i></div>API Endpoints</div>
+      <div class="ep-list">
+        <div class="ep"><span class="mb mp">POST</span>/api/v1/generate-post</div>
+        <div class="ep"><span class="mb mp">POST</span>/api/v1/generate-image</div>
+        <div class="ep"><span class="mb mp">POST</span>/api/v1/analyze-post</div>
+        <div class="ep"><span class="mb mp">POST</span>/api/v1/generate-comments</div>
+        <div class="ep"><span class="mb mp">POST</span>/api/v1/hashtags</div>
+        <div class="ep"><span class="mb mg">GET</span> /api/v1/templates</div>
+        <div class="ep"><span class="mb mg">GET</span> /health</div>
+      </div>
+    </div>
+  </div>
+  <div class="g2e" style="margin-bottom:20px">
+    <div class="card cp">
+      <div class="ct"><div class="ico i4"><i class="fa fa-folder-tree"></i></div>Project Structure</div>
+      <div class="code-blk">linkedin-generator/
+├── backend/
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── core/config.py
+│   │   ├── api/v1/
+│   │   │   ├── posts.py
+│   │   │   ├── analyze.py
+│   │   │   ├── comments.py
+│   │   │   └── hashtags.py
+│   │   ├── services/
+│   │   │   └── ai_service.py
+│   │   └── schemas/post.py
+│   └── requirements.txt
+├── frontend/
+│   ├── app/page.tsx
+│   ├── components/
+│   └── package.json
+├── .env.example
+└── docker-compose.yml</div>
+    </div>
+    <div class="card cp">
+      <div class="ct"><div class="ico i6"><i class="fa fa-terminal"></i></div>Setup</div>
+      <div class="setup-steps">
+        <div class="sstep"><div class="snum">1</div><div class="sbody"><strong>Clone &amp; Configure</strong><code>git clone … && cp .env.example .env</code><br/>Add <code>GROQ_API_KEY=gsk_...</code></div></div>
+        <div class="sstep"><div class="snum">2</div><div class="sbody"><strong>Docker (easiest)</strong><code>docker-compose up -d</code></div></div>
+        <div class="sstep"><div class="snum">3</div><div class="sbody"><strong>Backend manually</strong><code>pip install fastapi uvicorn groq pydantic-settings</code><br/><code>uvicorn app.main:app --reload</code></div></div>
+        <div class="sstep"><div class="snum">4</div><div class="sbody"><strong>Frontend</strong><code>cd frontend && npm install && npm run dev</code></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card cp">
+    <div class="ct"><div class="ico i5"><i class="fa fa-code"></i></div>Backend — ai_service.py (Key: JSON mode forces pure JSON output)</div>
+    <div class="code-blk"><span class="kw">from</span> groq <span class="kw">import</span> Groq
+<span class="kw">import</span> json, re
+
+client = Groq(api_key=<span class="s">"YOUR_GROQ_API_KEY"</span>)
+MODEL  = <span class="s">"llama-3.3-70b-versatile"</span>
+
+<span class="kw">def</span> <span class="fn">ai_json</span>(system, user, max_tokens=<span class="nm">1400</span>):
+    <span class="cm"># response_format json_object = pure JSON, NO markdown fences ever</span>
+    r = client.chat.completions.create(
+        model=MODEL, max_tokens=max_tokens,
+        response_format={<span class="s">"type"</span>: <span class="s">"json_object"</span>},  <span class="cm"># ← THE FIX</span>
+        messages=[{<span class="s">"role"</span>:<span class="s">"system"</span>,<span class="s">"content"</span>:system},
+                  {<span class="s">"role"</span>:<span class="s">"user"</span>,  <span class="s">"content"</span>:user}])
+    <span class="kw">return</span> json.loads(r.choices[<span class="nm">0</span>].message.content)
+
+<span class="kw">async def</span> <span class="fn">generate_post</span>(prompt, tone, template, audience=<span class="kw">None</span>):
+    <span class="kw">return</span> ai_json(
+        <span class="s">f"""LinkedIn expert. Return JSON: {{hook,post,hashtags[],
+imagePrompt,engagement{{overall,hook_strength,readability,
+cta_power,emotion_score}},virality_level,predicted_reactions}}
+TONE:{tone} TEMPLATE:{template}"""</span>,
+        <span class="s">f"Write viral post about: {prompt}"</span>)
+
+<span class="kw">async def</span> <span class="fn">analyze_post</span>(text):
+    <span class="kw">return</span> ai_json(
+        <span class="s">"Analyze LinkedIn post. Return JSON: {scores{},overall_score,virality_level,estimated_reach,suggestions[],strengths[]}"</span>,
+        text, <span class="nm">1000</span>)
+
+<span class="kw">async def</span> <span class="fn">gen_comments</span>(text, style, count):
+    data = ai_json(
+        <span class="s">f"Generate {count} authentic LinkedIn comments. Style:{style}. Return JSON: {{comments[]}}"</span>,
+        text, <span class="nm">900</span>)
+    <span class="kw">return</span> data.get(<span class="s">"comments"</span>, [])
+
+<span class="kw">async def</span> <span class="fn">gen_hashtags</span>(topic, niche, count):
+    <span class="kw">return</span> ai_json(
+        <span class="s">f"Generate {count} LinkedIn hashtags. Return JSON: {{trending[],niche_specific[],all[]}}"</span>,
+        <span class="s">f"topic={topic} niche={niche}"</span>, <span class="nm">600</span>)</div>
+  </div>
+</section>
+</main>
+
+<!-- LOADING -->
+<div class="ov" id="ov">
+  <div class="lb">
+    <div class="sp-ring"></div>
+    <h3 id="ovT">Generating...</h3>
+    <p id="ovS">AI is crafting your content</p>
+    <div class="ldots"><div class="ld"></div><div class="ld"></div><div class="ld"></div></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIG — Groq API with JSON mode (fixes all parsing errors)
+============================================================ */
+const MODEL = 'llama-3.3-70b-versatile';
+const GURL  = 'https://api.groq.com/openai/v1/chat/completions';
+
+let curPost='', curTags=[], allTagsList=[];
+
+/* ============================================================
+   CORE API — uses response_format json_object
+   This FORCES Groq to output pure JSON always, no markdown ever
+============================================================ */
+async function callAI(system, user, maxTok=1400){
+  const r = await fetch(GURL,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+KEY},
+    body: JSON.stringify({
+      model: MODEL,
+      max_tokens: maxTok,
+      temperature: 0.75,
+      response_format: { type: 'json_object' }, // ← CRITICAL FIX
+      messages:[
+        {role:'system', content: system + '\n\nIMPORTANT: Your entire response must be a single valid JSON object.'},
+        {role:'user',   content: user}
+      ]
+    })
+  });
+  if(!r.ok){
+    const e = await r.json().catch(()=>({}));
+    throw new Error(e?.error?.message || 'API error '+r.status+'. Check that the Groq key is valid.');
+  }
+  const data = await r.json();
+  const content = data.choices[0].message.content;
+  // With json_object mode this is always valid JSON, but parse safely anyway
+  try { return JSON.parse(content); }
+  catch(e){
+    // Final fallback: strip any unexpected chars and try again
+    const cleaned = content.replace(/[\u0000-\u001F\u007F-\u009F]/g,' ').trim();
+    const m = cleaned.match(/\{[\s\S]*\}/);
+    if(m) return JSON.parse(m[0]);
+    throw new Error('Unexpected response format. Please try again.');
+  }
+}
+
+/* ============================================================
+   UI HELPERS
+============================================================ */
+function goTab(name, el){
+  document.querySelectorAll('.sec').forEach(s=>{s.classList.remove('on');s.classList.add('hidden')});
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  const s=document.getElementById('s-'+name);
+  s.classList.add('on'); s.classList.remove('hidden');
+  el.classList.add('on');
+}
+function pickC(el,gId){
+  document.getElementById(gId).querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  // copy color class
+  const cc=['l','r','a','v','t'];
+  cc.forEach(c=>{ if(el.classList.contains(c)){ el.classList.add('on',c); return; }});
+  if(!el.classList.contains('on')) el.classList.add('on');
+}
+function getChip(gId){
+  const a=document.getElementById(gId).querySelector('.chip.on');
+  return a?a.textContent.trim():'';
+}
+function doCC(el,id,max){
+  const n=el.value.length;
+  document.getElementById(id).textContent=n;
+  document.getElementById(id).style.color=n>max*.9?'var(--c3)':'';
+}
+function fillEx(el){
+  const n=el.querySelector('.ex-n');
+  const txt=el.textContent.replace(n?n.textContent:'','').trim();
+  document.getElementById('gPrompt').value=txt;
+  document.getElementById('gCC').textContent=txt.length;
+  document.getElementById('gPrompt').focus();
+}
+function load(on,t,s){
+  document.getElementById('ov').classList.toggle('on',on);
+  if(t)document.getElementById('ovT').textContent=t;
+  if(s)document.getElementById('ovS').textContent=s;
+}
+function showErr(eId,tId,msg){
+  document.getElementById(eId).classList.remove('hidden');
+  document.getElementById(tId).textContent=msg;
+  setTimeout(()=>document.getElementById(eId).classList.add('hidden'),9000);
+}
+function toast(msg,type='ok'){
+  const t=document.createElement('div');
+  t.className='toast t'+type;
+  const ic={ok:'check-circle',err:'circle-xmark',inf:'circle-info'};
+  t.innerHTML=<i class="fa fa-${ic[type]||'check-circle'}"></i>${msg};
+  document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),300)},3000);
+}
+function scColor(v){
+  if(!v&&v!==0)return'var(--t1)';
+  return v>=80?'var(--c2)':v>=60?'var(--c4)':'var(--c3)';
+}
+
+/* ============================================================
+   TEMPLATE SYSTEM
+============================================================ */
+const TMPLS={
+  'hook-story-cta':    'Bold scroll-stopping hook (max 12 words, massive curiosity gap) → Personal story with specific numbers/dates/amounts → Key lesson → CTA question',
+  'problem-solution':  'Painful relatable problem → 1-2 failed attempts → solution discovered → key lesson as takeaway',
+  'list-post':         'Bold provocative opening claim → 5-7 numbered insights (CAPITALIZE first 2-3 words of each) → summary → CTA',
+  'unpopular-opinion': 'Start EXACTLY with "Unpopular opinion:" → contrarian view people debate → evidence/personal proof → CTA inviting pushback',
+  'behind-scenes':     'Raw honest opener with one shocking real number → behind-the-scenes details most hide → key insight → CTA',
+  'milestone':         'Big announcement hook → how you got here (the struggle) → what it took → gratitude + lesson → CTA',
+  'new-job':           'Exciting announcement → brief backstory of why this role → what you will do/learn → CTA asking for advice or connections'
+};
+
+/* ============================================================
+   1. GENERATE POST
+============================================================ */
+async function doGenerate(){
+  const prompt=document.getElementById('gPrompt').value.trim();
+  if(!prompt){showErr('gErr','gErrTxt','Please enter your topic or story');return;}
+
+  const tone=getChip('toneG');
+  const tmpl=document.getElementById('gTemplate').value;
+  const aud=document.getElementById('gAud').value.trim();
+
+  document.getElementById('gBtn').disabled=true;
+  load(true,'Crafting your viral post...','Analyzing hook, readability & engagement signals');
+
+  const SYS=`You are a world-class LinkedIn content strategist. Millions of people read your posts.
+
+TONE: ${tone}
+TEMPLATE: ${TMPLS[tmpl]}
+${aud?'TARGET AUDIENCE: '+aud:''}
+
+RULES — every single one matters:
+1. Hook: scroll-stopping opener, max 14 words, huge curiosity gap
+2. Blank line (double newline) after every 1-2 sentences — essential for mobile
+3. 2-5 emojis for emotional impact, never at start of lines
+4. Specific numbers, %, timeframes, dollar/rupee amounts always
+5. 150-280 words total
+6. Last line = direct question or CTA driving comments
+7. Zero corporate buzzwords — raw, human, real
+8. No hashtags in the post body — they go in hashtags array only
+
+You must return a JSON object with these exact keys:
+hook, post, hashtags, imagePrompt, engagement, virality_level, predicted_reactions, predicted_comments
+
+engagement must have: overall, hook_strength, readability, cta_power, emotion_score (all 0-100 integers)
+virality_level must be one of: Low, Medium, High, Viral
+hashtags must be an array of 8 strings without the # symbol
+imagePrompt must be a detailed description for generating a professional LinkedIn SVG illustration`;
+
+  try{
+    const d=await callAI(SYS,'Write a viral LinkedIn post about: '+prompt,1600);
+
+    curPost=d.post||'';
+    curTags=(d.hashtags||[]).map(t=>t.replace(/^#/,''));
+
+    // Populate LinkedIn card
+    document.getElementById('liTxt').textContent=d.post||'';
+    document.getElementById('liTags').innerHTML=curTags.map(t=><span class="phtag">#${t}</span>).join(' ');
+    document.getElementById('liRct').textContent=(d.predicted_reactions||'')+(d.predicted_reactions?' predicted':'');
+    document.getElementById('liCmt').textContent=d.predicted_comments||'';
+
+    // Score card
+    const e=d.engagement||{};
+    const tot=typeof e.overall==='number'?e.overall:0;
+    document.getElementById('scNum').textContent=tot||'—';
+    document.getElementById('scNum').style.color=scColor(tot);
+
+    const vmap={Low:'vb-low',Medium:'vb-med',High:'vb-high',Viral:'vb-vir'};
+    const vb=document.getElementById('vBadge');
+    vb.className='vbadge '+(vmap[d.virality_level]||'vb-med');
+    vb.innerHTML=<i class="fa fa-fire" style="font-size:10px"></i>${d.virality_level||'Medium'} Virality;
+    document.getElementById('scPred').textContent=d.predicted_reactions?'≈'+d.predicted_reactions+' reactions':'';
+
+    document.getElementById('scGrid').innerHTML=[
+      {l:'Hook Strength',v:e.hook_strength, c:'var(--c1)'},
+      {l:'Readability',  v:e.readability,   c:'var(--c2)'},
+      {l:'CTA Power',    v:e.cta_power,     c:'var(--c3)'},
+      {l:'Emotion',      v:e.emotion_score, c:'var(--c5)'}
+    ].map(m=>`<div class="sbox">
+      <div class="sbl">${m.l}</div>
+      <div class="sbv" style="color:${m.c}">${m.v??'—'}</div>
+      <div class="sbar"><div class="sbf" style="width:${m.v??0}%;background:${m.c}"></div></div>
+    </div>`).join('');
+
+    // Show sections
+    document.getElementById('gEmpty').classList.add('hidden');
+    document.getElementById('liCard').classList.remove('hidden');
+    document.getElementById('scoreCard').classList.remove('hidden');
+    document.getElementById('actRow').classList.remove('hidden');
+
+    // Reset image
+    document.getElementById('liImgPh').style.display='flex';
+    document.getElementById('liImgSvg').innerHTML='';
+
+    // Generate image (non-blocking, runs after UI update)
+    setTimeout(()=>genImage(d.imagePrompt||prompt),100);
+
+  }catch(err){
+    showErr('gErr','gErrTxt',err.message);
+  }finally{
+    document.getElementById('gBtn').disabled=false;
+    load(false);
+  }
+}
+
+/* ─── IMAGE GENERATION ──────────────────────────────────── */
+async function genImage(prompt){
+  // Image uses regular mode (not json_object) since we need SVG text
+  try{
+    const r=await fetch(GURL,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+KEY},
+      body:JSON.stringify({
+        model:MODEL,
+        max_tokens:2200,
+        temperature:0.6,
+        messages:[
+          {role:'system',content:`You are a professional SVG illustrator for LinkedIn.
+Create a DARK-themed professional LinkedIn post image.
+STRICT RULES:
+- Output ONLY raw SVG. Start with <svg. End with </svg>. NOTHING else.
+- viewBox="0 0 600 314" exactly
+- Dark background: use #080D14 or gradient from #080D14 to #152030
+- Primary accent color: #00CFFF (bright cyan)
+- Secondary accents: #B4F03C (lime) OR #A855F7 (violet) — use ONE sparingly  
+- White text/icons only if needed for labels (but prefer shapes/icons over text)
+- Style: modern dark tech dashboard — geometric shapes, abstract nodes, connecting lines, data viz feel
+- Add a subtle grid or dot-matrix pattern in the background
+- Include abstract icons/shapes relevant to the topic
+- NO text elements in SVG (no words, no sentences)
+- Make it look premium, startup pitch deck quality`},
+          {role:'user',content:'Create dark premium LinkedIn illustration for: '+prompt}
+        ]
+      })
+    });
+    if(!r.ok)return;
+    const d=await r.json();
+    const raw=d.choices[0].message.content;
+    const m=raw.match(/<svg[\s\S]*?<\/svg>/i);
+    if(m){
+      document.getElementById('liImgPh').style.display='none';
+      document.getElementById('liImgSvg').innerHTML=m[0];
+    }else{
+      document.getElementById('liImgPh').innerHTML='<span style="opacity:.35;font-size:12px">Image preview</span>';
+    }
+  }catch(_){
+    document.getElementById('liImgPh').innerHTML='<span style="opacity:.3;font-size:12px;font-family:var(--fu)">Image unavailable</span>';
+  }
+}
+
+/* ─── POST ACTIONS ──────────────────────────────────────── */
+function cpPost(){
+  if(!curPost)return;
+  navigator.clipboard.writeText(curPost+'\n\n'+curTags.map(t=>'#'+t).join(' '));
+  toast('Post copied!','ok');
+}
+function cpTags(){
+  if(!curTags.length)return;
+  navigator.clipboard.writeText(curTags.map(t=>'#'+t).join(' '));
+  toast('Hashtags copied!','ok');
+}
+function dlPost(){
+  if(!curPost)return;
+  const c=['LINKEDIN POST','='.repeat(55),'',curPost,'',curTags.map(t=>'#'+t).join(' '),'','='.repeat(55),'Generated by AI LinkedIn Viral Post Generator'].join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(c);
+  a.download='linkedin-post.txt';a.click();
+  toast('Downloaded!','ok');
+}
+function toComments(){document.getElementById('cInput').value=curPost;goTab('comments',document.querySelectorAll('.ta
